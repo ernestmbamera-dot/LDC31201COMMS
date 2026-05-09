@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Communication Process Quiz — LDC</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0e0f13;
+  --surface: #16181f;
+  --surface2: #1e2029;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --text: #f0f0f0;
+  --muted: #8a8fa8;
+  --accent: #5d7aff;
+  --accent2: #7c5dff;
+  --green: #2ecc7e;
+  --red: #ff5c6a;
+  --amber: #ffbb3d;
+  --pill-bg: rgba(93,122,255,0.12);
+  --pill-border: rgba(93,122,255,0.3);
+  --font-display: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.65;
+  min-height: 100vh;
+}
+
+/* bg grid */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: linear-gradient(rgba(93,122,255,0.03) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(93,122,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.wrap { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; padding: 0 20px 80px; }
+
+/* ── SCREENS ── */
+.screen { display: none; animation: fadeUp 0.4s ease; }
+.screen.active { display: block; }
+@keyframes fadeUp { from { opacity:0; transform: translateY(16px); } to { opacity:1; transform: translateY(0); } }
+
+/* ── NAV ── */
+nav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 0; margin-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo { font-family: var(--font-display); font-weight: 800; font-size: 15px; letter-spacing: 0.05em; color: var(--accent); }
+.nav-logo span { color: var(--muted); font-weight: 400; }
+.nav-links { display: flex; gap: 6px; }
+.nav-btn { background: transparent; border: 1px solid var(--border2); color: var(--muted); padding: 6px 14px; border-radius: 40px; font-size: 12px; font-family: var(--font-body); cursor: pointer; transition: all 0.2s; }
+.nav-btn:hover, .nav-btn.active { border-color: var(--accent); color: var(--accent); background: var(--pill-bg); }
+
+/* ── HERO ── */
+.hero { padding: 60px 0 40px; }
+.hero-tag { display: inline-flex; align-items: center; gap: 8px; background: var(--pill-bg); border: 1px solid var(--pill-border); color: var(--accent); font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; padding: 5px 14px; border-radius: 40px; margin-bottom: 28px; }
+.hero-tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+h1 { font-family: var(--font-display); font-size: clamp(36px, 6vw, 58px); font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; margin-bottom: 18px; }
+h1 em { font-style: normal; color: var(--accent); }
+.hero-sub { font-size: 15px; color: var(--muted); max-width: 480px; margin-bottom: 36px; line-height: 1.7; }
+.hero-stats { display: flex; gap: 28px; margin-bottom: 40px; }
+.stat { }
+.stat-n { font-family: var(--font-display); font-size: 28px; font-weight: 700; color: var(--text); }
+.stat-l { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
+
+/* ── REGISTER FORM ── */
+.register-card {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 16px;
+  padding: 32px;
+  margin-bottom: 40px;
+}
+.register-card h2 { font-family: var(--font-display); font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+.register-card p { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.form-row.full { grid-template-columns: 1fr; }
+label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 6px; }
+input, select {
+  width: 100%; background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px;
+  color: var(--text); font-family: var(--font-body); font-size: 14px; padding: 10px 14px;
+  outline: none; transition: border-color 0.2s;
+}
+input:focus, select:focus { border-color: var(--accent); }
+input::placeholder { color: var(--muted); }
+select option { background: var(--surface2); }
+.topic-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.topic-toggle {
+  background: var(--surface2); border: 1px solid var(--border2); color: var(--muted);
+  padding: 6px 14px; border-radius: 40px; font-size: 12px; cursor: pointer;
+  font-family: var(--font-body); transition: all 0.2s;
+}
+.topic-toggle.on { background: var(--pill-bg); border-color: var(--pill-border); color: var(--accent); }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--font-body); font-size: 14px; font-weight: 500;
+  padding: 11px 22px; border-radius: 40px; cursor: pointer;
+  border: none; transition: all 0.2s; text-decoration: none;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: #6d8aff; transform: translateY(-1px); }
+.btn-ghost { background: transparent; border: 1px solid var(--border2); color: var(--muted); }
+.btn-ghost:hover { border-color: var(--border2); color: var(--text); background: var(--surface2); }
+.btn-sm { padding: 7px 16px; font-size: 13px; }
+
+/* ── PROGRESS ── */
+.progress-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.progress-label { font-size: 12px; color: var(--muted); }
+.progress-score { font-family: var(--font-display); font-size: 14px; font-weight: 600; color: var(--accent); }
+.progress-track { height: 3px; background: var(--surface2); border-radius: 3px; margin-bottom: 28px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent2), var(--accent)); border-radius: 3px; transition: width 0.5s cubic-bezier(0.4,0,0.2,1); }
+
+/* ── QUESTION CARD ── */
+.q-card { background: var(--surface); border: 1px solid var(--border2); border-radius: 16px; padding: 28px 28px 20px; margin-bottom: 16px; }
+.q-section-tag { display: inline-block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); background: var(--pill-bg); border: 1px solid var(--pill-border); padding: 3px 10px; border-radius: 40px; margin-bottom: 14px; }
+.q-text { font-family: var(--font-display); font-size: 18px; font-weight: 600; line-height: 1.4; color: var(--text); margin-bottom: 22px; }
+.options { display: grid; gap: 9px; }
+.opt-btn {
+  display: flex; align-items: flex-start; gap: 12px;
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: 10px; padding: 13px 16px;
+  text-align: left; cursor: pointer; width: 100%;
+  font-family: var(--font-body); font-size: 14px; color: var(--text);
+  transition: all 0.2s; line-height: 1.5;
+}
+.opt-btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(93,122,255,0.06); }
+.opt-btn:disabled { cursor: default; }
+.opt-letter {
+  min-width: 24px; height: 24px; border-radius: 6px;
+  background: var(--border); display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 600; color: var(--muted);
+  font-family: var(--font-display); flex-shrink: 0; margin-top: 1px;
+}
+.opt-btn.correct { border-color: var(--green); background: rgba(46,204,126,0.08); }
+.opt-btn.correct .opt-letter { background: var(--green); color: #fff; }
+.opt-btn.wrong { border-color: var(--red); background: rgba(255,92,106,0.08); }
+.opt-btn.wrong .opt-letter { background: var(--red); color: #fff; }
+
+/* ── FEEDBACK ── */
+.feedback-box {
+  border-radius: 10px; padding: 14px 16px; font-size: 13px; line-height: 1.65;
+  margin-bottom: 14px; display: none;
+}
+.feedback-box.correct { background: rgba(46,204,126,0.1); border: 1px solid rgba(46,204,126,0.3); color: #7ef0b0; }
+.feedback-box.wrong { background: rgba(255,92,106,0.1); border: 1px solid rgba(255,92,106,0.3); color: #ffa0a8; }
+.feedback-box strong { display: block; margin-bottom: 4px; font-family: var(--font-display); font-size: 13px; }
+
+/* ── DISCUSSION ── */
+.discussion-section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; display: none; }
+.discussion-section h4 { font-family: var(--font-display); font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 14px; }
+.comments-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; max-height: 260px; overflow-y: auto; }
+.comment {
+  background: var(--surface2); border-radius: 8px; padding: 10px 12px; font-size: 13px;
+}
+.comment-author { font-weight: 500; color: var(--accent); font-size: 12px; margin-bottom: 3px; }
+.comment-text { color: var(--text); line-height: 1.5; }
+.comment-time { font-size: 10px; color: var(--muted); margin-top: 4px; }
+.comment-input-row { display: flex; gap: 8px; }
+.comment-input-row input { flex: 1; }
+.no-comments { font-size: 12px; color: var(--muted); font-style: italic; }
+
+/* ── NAV BUTTONS ── */
+.quiz-nav { display: flex; align-items: center; justify-content: space-between; }
+
+/* ── RESULT ── */
+.result-hero { text-align: center; padding: 60px 0 40px; }
+.result-ring {
+  width: 140px; height: 140px; border-radius: 50%;
+  background: conic-gradient(var(--accent) var(--pct, 0%), var(--surface2) 0%);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 24px;
+  box-shadow: 0 0 40px rgba(93,122,255,0.2);
+}
+.result-ring-inner {
+  width: 108px; height: 108px; border-radius: 50%;
+  background: var(--bg); display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+.result-pct { font-family: var(--font-display); font-size: 32px; font-weight: 800; }
+.result-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.result-title { font-family: var(--font-display); font-size: 28px; font-weight: 700; margin-bottom: 10px; }
+.result-sub { color: var(--muted); max-width: 400px; margin: 0 auto 32px; font-size: 14px; line-height: 1.65; }
+.result-breakdown { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 36px; }
+.breakdown-card { background: var(--surface); border: 1px solid var(--border2); border-radius: 12px; padding: 18px; text-align: center; }
+.breakdown-n { font-family: var(--font-display); font-size: 28px; font-weight: 700; }
+.breakdown-n.green { color: var(--green); }
+.breakdown-n.red { color: var(--red); }
+.breakdown-n.amber { color: var(--amber); }
+.breakdown-l { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; margin-top: 4px; }
+
+/* ── LEADERBOARD ── */
+.lb-card { background: var(--surface); border: 1px solid var(--border2); border-radius: 16px; overflow: hidden; margin-bottom: 24px; }
+.lb-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.lb-header h3 { font-family: var(--font-display); font-size: 17px; font-weight: 700; }
+.lb-row { display: flex; align-items: center; gap: 16px; padding: 14px 24px; border-bottom: 1px solid var(--border); transition: background 0.15s; }
+.lb-row:last-child { border-bottom: none; }
+.lb-row:hover { background: var(--surface2); }
+.lb-rank { font-family: var(--font-display); font-size: 14px; font-weight: 700; color: var(--muted); width: 24px; text-align: center; flex-shrink: 0; }
+.lb-rank.gold { color: #ffd700; }
+.lb-rank.silver { color: #c0c0c0; }
+.lb-rank.bronze { color: #cd7f32; }
+.lb-avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 13px; font-weight: 700; flex-shrink: 0; }
+.lb-info { flex: 1; }
+.lb-name { font-size: 14px; font-weight: 500; }
+.lb-meta { font-size: 11px; color: var(--muted); margin-top: 1px; }
+.lb-score-wrap { text-align: right; }
+.lb-score { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--accent); }
+.lb-pct { font-size: 11px; color: var(--muted); }
+.lb-empty { padding: 36px 24px; text-align: center; color: var(--muted); font-size: 13px; }
+
+/* ── BADGES ── */
+.badge { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 40px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; }
+.badge-you { background: rgba(93,122,255,0.15); color: var(--accent); border: 1px solid var(--pill-border); }
+
+/* ── MISC ── */
+.divider { height: 1px; background: var(--border); margin: 28px 0; }
+.text-muted { color: var(--muted); }
+.text-center { text-align: center; }
+.mt-8 { margin-top: 8px; }
+.mt-16 { margin-top: 16px; }
+.mt-24 { margin-top: 24px; }
+.flex-gap { display: flex; gap: 10px; flex-wrap: wrap; }
+.sr-only { position: absolute; width:1px; height:1px; overflow:hidden; clip: rect(0,0,0,0); }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+@media(max-width: 560px) {
+  .form-row { grid-template-columns: 1fr; }
+  .result-breakdown { grid-template-columns: 1fr 1fr; }
+  h1 { font-size: 32px; }
+  .q-text { font-size: 16px; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <nav>
+    <div class="nav-logo">COMMS<span>/quiz</span></div>
+    <div class="nav-links">
+      <button class="nav-btn active" onclick="showScreen('home')">Quiz</button>
+      <button class="nav-btn" onclick="showScreen('leaderboard')">Leaderboard</button>
+    </div>
+  </nav>
+
+  <div id="screen-home" class="screen active">
+    <div class="hero">
+      <div class="hero-tag">THE COMMUNICATION PROCESS · LDC</div>
+      <h1>Master <em>Communication</em></h1>
+      <p class="hero-sub">40 questions across every section of Topic 3: The Communication Process. Test your knowledge on barriers, models, contexts, and the 7 C's.</p>
+      <div class="hero-stats">
+        <div class="stat"><div class="stat-n">40</div><div class="stat-l">Questions</div></div>
+        <div class="stat"><div class="stat-n">7</div><div class="stat-l">Topics</div></div>
+        <div class="stat"><div class="stat-n" id="stat-players">0</div><div class="stat-l">Attempts</div></div>
+      </div>
+    </div>
+
+    <div class="register-card">
+      <h2>Register to start</h2>
+      <p>Your name and score will appear on the group leaderboard.</p>
+      <div class="form-row">
+        <div>
+          <label for="inp-name">Full name</label>
+          <input type="text" id="inp-name" placeholder="e.g. Leo Mbamera">
+        </div>
+        <div>
+          <label for="inp-reg">Reg. number</label>
+          <input type="text" id="inp-reg" placeholder="e.g. 2501013**">
+        </div>
+      </div>
+      <div class="form-row full">
+        <div>
+          <label>Filter topics (tap to deselect)</label>
+          <div class="topic-grid" id="topic-grid"></div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="startQuiz()" style="width:100%;justify-content:center;margin-top:4px">
+        Start quiz →
+      </button>
+    </div>
+  </div>
+
+  <div id="screen-quiz" class="screen">
+    <div style="padding-top: 24px;">
+      <div class="progress-header">
+        <span class="progress-label" id="prog-label">Question 1 of 40</span>
+        <span class="progress-score" id="prog-score">0 pts</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+
+      <div class="q-card">
+        <div class="q-section-tag" id="q-section"></div>
+        <div class="q-text" id="q-text"></div>
+        <div class="options" id="options"></div>
+      </div>
+
+      <div class="feedback-box" id="feedback"></div>
+
+      <div class="discussion-section" id="discussion-section">
+        <h4>💬 Group discussion</h4>
+        <div class="comments-list" id="comments-list"></div>
+        <div class="comment-input-row">
+          <input type="text" id="comment-input" placeholder="Add your thought…" maxlength="200" onkeydown="if(event.key==='Enter')postComment()">
+          <button class="btn btn-ghost btn-sm" onclick="postComment()">Post</button>
+        </div>
+      </div>
+
+      <div class="quiz-nav">
+        <button class="btn btn-ghost" onclick="showScreen('home')">← Exit</button>
+        <button class="btn btn-primary" id="next-btn" onclick="nextQ()" style="display:none">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-result" class="screen">
+    <div class="result-hero">
+      <div class="result-ring" id="result-ring">
+        <div class="result-ring-inner">
+          <div class="result-pct" id="result-pct">0%</div>
+          <div class="result-label">score</div>
+        </div>
+      </div>
+      <div class="result-title" id="result-title">Well done!</div>
+      <div class="result-sub" id="result-sub"></div>
+      <div class="result-breakdown">
+        <div class="breakdown-card">
+          <div class="breakdown-n green" id="bd-correct">0</div>
+          <div class="breakdown-l">Correct</div>
+        </div>
+        <div class="breakdown-card">
+          <div class="breakdown-n red" id="bd-wrong">0</div>
+          <div class="breakdown-l">Wrong</div>
+        </div>
+        <div class="breakdown-card">
+          <div class="breakdown-n amber" id="bd-total">0</div>
+          <div class="breakdown-l">Total</div>
+        </div>
+      </div>
+      <div class="flex-gap" style="justify-content:center">
+        <button class="btn btn-ghost" onclick="restartQuiz()">Retry</button>
+        <button class="btn btn-primary" onclick="showScreen('leaderboard')">View leaderboard →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-leaderboard" class="screen">
+    <div style="padding-top: 32px;">
+      <h2 style="font-family: var(--font-display); font-size: 26px; font-weight: 800; margin-bottom: 6px;">Leaderboard</h2>
+      <p class="text-muted" style="font-size: 13px; margin-bottom: 28px;">Group rankings — all attempts this session.</p>
+      <div class="lb-card">
+        <div class="lb-header">
+          <h3>Top scores</h3>
+          <span class="text-muted" style="font-size:12px" id="lb-count">0 attempts</span>
+        </div>
+        <div id="lb-rows"></div>
+      </div>
+      <div class="text-center">
+        <button class="btn btn-ghost" onclick="showScreen('home')">Take the quiz →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  // Basics of Communication
+  {s:"Basics of Communication", q:"What is the definition of communication according to the slides?", opts:["The mechanical transfer of data via networks","The art and process of creating and sharing ideas","The isolation of individuals through technology","The manipulation of others for personal gain"], ans:1, exp:"Communication is defined as the art and process of creating and sharing ideas, thoughts, and feelings so the receiver understands the intended message."},
+  {s:"Basics of Communication", q:"Which of the following is NOT listed as a main objective for why people communicate?", opts:["To influence change (e.g., persuade, market)","To empower people (e.g., educate, inform)","To confuse the audience deliberately","To maintain a situation (e.g., greetings)"], ans:2, exp:"The main objectives are to influence change, empower people, and maintain situations (like acknowledging receipt of messages or greetings)."},
+  {s:"Basics of Communication", q:"What are the two major ways humans communicate?", opts:["Written and Electronic","Verbal and Non-verbal","Direct and Indirect","Active and Passive"], ans:1, exp:"The two major ways that people communicate are Verbal communication and Non-verbal communication."},
+  
+  // Contexts of Communication
+  {s:"Contexts of Communication", q:"Communication between two individuals in a face-to-face setting is specifically called:", opts:["Intrapersonal communication","Small group communication","Dyadic communication","Intercultural communication"], ans:2, exp:"Interpersonal communication between two people is called Dyadic. If it involves more people, it is Small group."},
+  {s:"Contexts of Communication", q:"What type of communication refers to the internal use of language or thought (e.g., talking to oneself)?", opts:["Intrapersonal communication","Interpersonal communication","Intercultural communication","Transmissive communication"], ans:0, exp:"Intrapersonal communication is communication within an individual. It includes internal thought, reading aloud, and talking to oneself."},
+  {s:"Contexts of Communication", q:"To successfully send and understand a message in intercultural communication, you must first:", opts:["Learn their beliefs, values, norms, and emotional attitudes","Ensure you speak louder so they understand your language","Assume they share your cultural background","Rely purely on non-verbal gestures"], ans:0, exp:"You need to know or learn their beliefs, values, norms, and emotional attitudes; without which the communication may fail."},
+  {s:"Contexts of Communication", q:"When reading a book and using background knowledge to interpret a text beyond explicit statements, which type of communication are you engaging in?", opts:["Interpersonal","Intrapersonal","Interactive","Dyadic"], ans:1, exp:"Using background knowledge to interpret a text (inferencing) is an example of Intrapersonal communication."},
+
+  // Technologies
+  {s:"Communication Technologies", q:"Which of the following is listed as an advantage of communication technologies?", opts:["Information overload","Makes schedules & office hours irrelevant","Loss of non-verbal cues","Communication becomes impersonal"], ans:1, exp:"Making schedules and office hours irrelevant is an advantage, alongside fast access to information and equalizing group power."},
+  {s:"Communication Technologies", q:"A major disadvantage of communication technologies is that it can cause:", opts:["Instant information exchange","Diminished interpersonal skills (less tact, less graciousness)","Immediate access to people in power","Better verbal communication cues"], ans:1, exp:"Disadvantages include communication becoming impersonal, diminishing interpersonal skills, lacking non-verbal cues, and information overload."},
+
+  // The Communication Process
+  {s:"The Communication Process", q:"The person who initiates the communication process and encodes the message is the:", opts:["Receiver","Transmitter","Sender","Gatekeeper"], ans:2, exp:"The sender initiates the communication process, decides on a meaning, encodes a message, and selects a channel."},
+  {s:"The Communication Process", q:"What two factors determine how effective a sender/communicator will be?", opts:["Attitude and selection of meaningful symbols","Volume and geographical location","Grammar and technological access","Speed and age of the communicator"], ans:0, exp:"The two factors are the communicator’s attitude (it must be positive) and their selection of meaningful symbols (like language and gestures)."},
+  {s:"The Communication Process", q:"What does 'encoding' mean in the communication process?", opts:["Sending the message via email","Putting a message into words or images","Translating a received message into meaning","Eliminating noise from the channel"], ans:1, exp:"To encode is to put a message into words or images so it can be transmitted."},
+  {s:"The Communication Process", q:"The manner or medium in which the encoded message is transmitted is called the:", opts:["Signal","Feedback","Channel","Noise"], ans:2, exp:"The Channel is the medium through which the sender conveys the message (e.g., telephone, email, face-to-face)."},
+  {s:"The Communication Process", q:"What is 'decoding'?", opts:["Choosing the right medium for a message","The process of converting the symbols encoded by the sender into meaning","Sending a response back to the source","The disruption of a message by noise"], ans:1, exp:"The receiver decodes or makes sense of the message. It is the process of translating symbols back into meaning."},
+  {s:"The Communication Process", q:"Communication is considered successful ONLY when:", opts:["The sender finishes speaking","The message travels through the channel without static","The reaction of the receiver is that which the sender intended","The receiver responds with a written letter"], ans:2, exp:"Communication is only successful when the reaction of the receiver is that which the sender intended (shared meaning)."},
+  {s:"The Communication Process", q:"What allows a communicator to adjust their message and know if understanding has taken place?", opts:["The Channel","Encoding","Feedback","Noise"], ans:2, exp:"Feedback (reaction/response) allows the communicator to adjust their message. Without it, there's no way to know if meaning was shared."},
+
+  // Barriers (Noise)
+  {s:"Barriers to Communication", q:"Bureaucracy (many levels in an organizational structure) is an example of which type of barrier?", opts:["Psychological Noise","Organisational Noise","Semantic Noise","Cultural Noise"], ans:1, exp:"Organisational noise includes bureaucracy, lack of communication policy, and staff located in different buildings."},
+  {s:"Barriers to Communication", q:"Emotional interference, such as being sad, angry, or excited, falls under:", opts:["Physical Noise","Physiological Noise","Psychological Noise","Syntactical Noise"], ans:2, exp:"Psychological noise includes perceptual biases, prejudices, stereotypes, and emotional interference."},
+  {s:"Barriers to Communication", q:"Assuming someone has certain characteristics simply based on the group they belong to is called:", opts:["Ethnocentric thinking","Stereotyping","Physical noise","Parallelism"], ans:1, exp:"Stereotypes occur when we assume a person has certain characteristics based on their group, which acts as a cultural barrier."},
+  {s:"Barriers to Communication", q:"Unconscious use of our own culture as a universal yardstick (e.g., viewing eating with hands as bad manners) is known as:", opts:["Ethnocentric thinking","Semantic noise","Physiological noise","Gatekeeping"], ans:0, exp:"Ethnocentric thinking is a cultural barrier where you judge another culture purely by the values and standards of your own."},
+  {s:"Barriers to Communication", q:"A slow internet connection or a power outage is an example of:", opts:["Physiological Noise","Cultural Noise","Physical/Environmental Noise","Syntactical Noise"], ans:2, exp:"Physical/Environmental noise includes obstacles like time (slow internet), space, climate, and place (lighting/dust)."},
+  {s:"Barriers to Communication", q:"Hunger, fatigue, and visual/hearing impairments are classified as:", opts:["Psychological noise","Physiological noise","Physical noise","Semantic noise"], ans:1, exp:"Physiological noise refers to physical maladies within the body that prevent effective communication (e.g., fatigue, headaches)."},
+  {s:"Barriers to Communication", q:"The use of technical jargon or gender-biased forms (like 'salesman') is an example of:", opts:["Semantic noise","Syntactical noise","Organisational noise","Physical noise"], ans:0, exp:"Semantic noise occurs when the meaning of words causes a barrier, such as using technical jargon or biased labels."},
+  {s:"Barriers to Communication", q:"Poor grammar, dangling modifiers, and lack of subject-verb agreement are examples of:", opts:["Semantic noise","Syntactical noise","Psychological noise","Cultural noise"], ans:1, exp:"Syntactical noise relates to the structure of the language, such as poor grammar, ineffective sentences, or run-ons."},
+
+  // Models of Communication
+  {s:"Communication Models", q:"Why do people use communication models?", opts:["To make communication more difficult","To abstractly view, manipulate, or test the communication process without building the real thing","To eliminate the need for a receiver","To replace face-to-face interaction entirely"], ans:1, exp:"Models are created to view, manipulate, or test the concept they represent without having to build the real thing."},
+  {s:"Communication Models", q:"Shannon's (1948) model of communication is also known as the:", opts:["Transactional Model","Active/Transmissive Model","Gatekeeper Model","Intermediary Model"], ans:1, exp:"Shannon's model is the Active or Transmissive Model, reducing communication to a process of transmitting information."},
+  {s:"Communication Models", q:"According to Shannon's model, the 'transmitter' in a telephone call acts by:", opts:["Generating the original idea","Converting an audio signal into an electronic signal","Listening to the final message","Blocking out background noise"], ans:1, exp:"In Shannon's immediate conception, a transmitter is an instrument that captures an audio signal and converts it into an electronic signal."},
+  {s:"Communication Models", q:"Which of the following is considered a STRENGTH of Shannon's Transmission Model?", opts:["It accounts for complex cultural contexts","It provides a mechanism for feedback","It identifies the most important components (simplicity and generality)","It treats the receiver as an active interpreter"], ans:2, exp:"Strengths include identifying important components, simplicity, and generality, making it attractive across many disciplines."},
+  {s:"Communication Models", q:"A major WEAKNESS of Shannon's Transmission Model is its:", opts:["Linearity and failure to include feedback","Complexity and too many components","Heavy reliance on cultural contexts","Assumption that the sender is passive"], ans:0, exp:"Weaknesses include linearity (it's a one-way street), treating the receiver as a passive target, and making no provision for feedback or context."},
+  {s:"Communication Models", q:"The Interactive (Intermediary) Model introduces the concept of:", opts:["Gatekeepers/Censors and Feedback","One-way transmissive signals","Pure semantic noise","Simultaneous encoding without channels"], ans:0, exp:"The interactive model focuses on intermediaries (gatekeepers/censors) who decide what messages others see, and elaborates Shannon's model by adding feedback."},
+  {s:"Communication Models", q:"In the Interactive Model, an editor or moderator who decides what stories fit in a broadcast is acting as a:", opts:["Destination","Transmitter","Gatekeeper/Censor","Information Source"], ans:2, exp:"Gatekeepers (editors, reviewers, censors) have the ability to decide what messages others see, alter them, or prevent them from reaching the audience."},
+  {s:"Communication Models", q:"The Transactional Model of communication differs from others because it:", opts:["Ignores feedback entirely","Labels people as communicators who simultaneously create and consume messages","Applies perfectly to mass media like radio and TV","Proves that the sender always has absolute power"], ans:1, exp:"The Transactional model acknowledges neither creators nor consumers purely, but labels them 'communicators' who both create and consume messages simultaneously."},
+  {s:"Communication Models", q:"A limitation of the Transactional Model is that:", opts:["It only works for written letters","It completely ignores noise","It implies an equality between communicators that often doesn't exist (e.g., boss vs employee)","It separates the sender and receiver too strictly"], ans:2, exp:"It implies equality (symmetry) between communicators, which often doesn't exist in reality (e.g., a boss has more power in framing meaning than an employee)."},
+
+  // 7 C's of Effective Communication
+  {s:"The 7 C's", q:"Answering the five W’s (Who, What, When, Where, Why) helps achieve which 'C' of effective communication?", opts:["Conciseness","Completeness","Courtesy","Concreteness"], ans:1, exp:"Completeness desires that a message has all necessary information. Asking the five W's ensures your message is complete."},
+  {s:"The 7 C's", q:"Using the fewest words possible and avoiding tautology (like 'everyone as a team') is an example of:", opts:["Conciseness","Correctness","Clarity","Consideration"], ans:0, exp:"Conciseness means conveying the message using the fewest words, avoiding wordy expressions and unnecessary repetition."},
+  {s:"The 7 C's", q:"Focusing on 'you' instead of 'I' or 'We', and showing audience benefit, demonstrates which 'C'?", opts:["Courtesy","Concreteness","Consideration","Clarity"], ans:2, exp:"Consideration means considering the receiver's interest/intention, often indicated by focusing on 'you' and emphasizing positive facts."},
+  {s:"The 7 C's", q:"Changing 'Many people came to the meeting' to '50 people came to the meeting' improves the message's:", opts:["Courtesy","Concreteness","Correctness","Conciseness"], ans:1, exp:"Concreteness involves being specific, definite, and vivid, often achieved by using exact facts and figures."},
+  {s:"The 7 C's", q:"Using Active Voice instead of Passive Voice helps a message become more:", opts:["Specific, personal, and concise","Polite, agreeable, and vague","Lengthy, descriptive, and complex","Redundant, abstract, and slow"], ans:0, exp:"Active voice is more specific, personal, and concise compared to passive voice (e.g., 'The dean decided' vs 'A decision has been made')."},
+  {s:"The 7 C's", q:"Avoiding long sentences, using familiar words, and constructing effective paragraphs are rules for achieving:", opts:["Courtesy","Clarity","Completeness","Concreteness"], ans:1, exp:"Clarity is achieved by using familiar words, precise words, and constructing effective sentences and paragraphs."},
+  {s:"The 7 C's", q:"Being sincerely tactful, showing respect, and avoiding discriminatory expressions (like 'housewife') falls under:", opts:["Correctness","Courtesy","Consideration","Conciseness"], ans:1, exp:"Courtesy means being aware of the perspectives of others and their feelings. It involves tact, respect, and choosing non-discriminatory expressions."},
+  {s:"The 7 C's", q:"Ensuring proper grammar, punctuation, spelling, and accurate facts is the definition of:", opts:["Correctness","Clarity","Concreteness","Completeness"], ans:0, exp:"Correctness means writing messages with proper grammar, punctuation, spelling, and checking the accuracy of figures and facts."}
+];
+
+const TOPICS = [...new Set(QUESTIONS.map(q => q.s))];
+const AVATARS = ['#5d7aff','#2ecc7e','#ff5c6a','#ffbb3d','#7c5dff','#1abc9c','#e74c3c','#f39c12','#9b59b6','#3498db'];
+
+let activeTopics = new Set(TOPICS);
+let quiz = [];
+let cur = 0, score = 0, answered = false;
+let currentUser = {name:'', reg:''};
+let leaderboard = JSON.parse(localStorage.getItem('comms_lb') || '[]');
+let comments = JSON.parse(localStorage.getItem('comms_comments') || '{}');
+
+function saveComments(){ localStorage.setItem('comms_comments', JSON.stringify(comments)); }
+function saveLB(){ localStorage.setItem('comms_lb', JSON.stringify(leaderboard)); }
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if(id==='leaderboard') { renderLB(); document.querySelectorAll('.nav-btn')[1].classList.add('active'); }
+  else document.querySelectorAll('.nav-btn')[0].classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function buildTopicGrid(){
+  const g = document.getElementById('topic-grid');
+  g.innerHTML='';
+  TOPICS.forEach(t => {
+    const b = document.createElement('button');
+    b.className = 'topic-toggle on';
+    b.textContent = t;
+    b.onclick = function(){
+      if(activeTopics.has(t)){
+        if(activeTopics.size === 1) return;
+        activeTopics.delete(t); b.className='topic-toggle';
+      } else {
+        activeTopics.add(t); b.className='topic-toggle on';
+      }
+    };
+    g.appendChild(b);
+  });
+}
+
+function updateStatPlayers(){
+  document.getElementById('stat-players').textContent = leaderboard.length;
+}
+
+function startQuiz(){
+  const name = document.getElementById('inp-name').value.trim();
+  const reg = document.getElementById('inp-reg').value.trim();
+  if(!name){ alert('Please enter your name to continue.'); return; }
+  currentUser = { name, reg };
+  quiz = QUESTIONS.filter(q => activeTopics.has(q.s)).sort(()=>Math.random()-0.5);
+  if(quiz.length === 0){ alert('Select at least one topic.'); return; }
+  cur = 0; score = 0; answered = false;
+  showScreen('quiz');
+  renderQ();
+}
+
+function renderQ(){
+  if(cur >= quiz.length){ endQuiz(); return; }
+  const q = quiz[cur];
+  const pct = (cur / quiz.length) * 100;
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-label').textContent = `Question ${cur+1} of ${quiz.length}`;
+  document.getElementById('prog-score').textContent = `${score} pts`;
+  document.getElementById('q-section').textContent = q.s;
+  document.getElementById('q-text').textContent = q.q;
+  const opts = document.getElementById('options');
+  opts.innerHTML='';
+  
+  // Randomize options while tracking the correct answer
+  const shuffledOpts = q.opts.map((opt, i) => ({ opt, isCorrect: i === q.ans })).sort(() => Math.random() - 0.5);
+  const correctIdx = shuffledOpts.findIndex(o => o.isCorrect);
+
+  const letters = ['A','B','C','D'];
+  shuffledOpts.forEach((o,i)=>{
+    const b = document.createElement('button');
+    b.className='opt-btn';
+    b.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${o.opt}</span>`;
+    b.onclick = function(){ if(!answered) select(i, correctIdx, b, q.exp); };
+    opts.appendChild(b);
+  });
+  
+  document.getElementById('feedback').style.display='none';
+  document.getElementById('next-btn').style.display='none';
+  document.getElementById('discussion-section').style.display='none';
+  answered = false;
+  window.scrollTo(0,0);
+}
+
+function select(selectedIdx, correctIdx, btn, exp){
+  answered = true;
+  document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+  const fb = document.getElementById('feedback');
+  
+  if(selectedIdx === correctIdx){
+    btn.classList.add('correct');
+    score++;
+    fb.className='feedback-box correct';
+    fb.innerHTML=`<strong>✓ Correct!</strong>${exp}`;
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.opt-btn')[correctIdx].classList.add('correct');
+    fb.className='feedback-box wrong';
+    fb.innerHTML=`<strong>✗ Not quite.</strong>${exp}`;
+  }
+  
+  fb.style.display='block';
+  document.getElementById('next-btn').style.display='inline-flex';
+  document.getElementById('prog-score').textContent = `${score} pts`;
+  showDiscussion(cur);
+}
+
+function nextQ(){ cur++; renderQ(); }
+
+function showDiscussion(idx){
+  const key = `q_${quiz[idx].q.slice(0,20)}`;
+  const ds = document.getElementById('discussion-section');
+  ds.style.display='block';
+  renderComments(key);
+  document.getElementById('comment-input').dataset.key = key;
+}
+
+function renderComments(key){
+  const list = document.getElementById('comments-list');
+  const c = comments[key] || [];
+  if(c.length === 0){
+    list.innerHTML='<div class="no-comments">No discussion yet — be the first to add a thought.</div>';
+    return;
+  }
+  list.innerHTML = c.map(cm=>`
+    <div class="comment">
+      <div class="comment-author">${escHtml(cm.name)} ${cm.reg ? '<span style="color:var(--muted);font-weight:400">· '+escHtml(cm.reg)+'</span>' : ''}</div>
+      <div class="comment-text">${escHtml(cm.text)}</div>
+      <div class="comment-time">${cm.time}</div>
+    </div>
+  `).join('');
+  list.scrollTop = list.scrollHeight;
+}
+
+function postComment(){
+  const inp = document.getElementById('comment-input');
+  const key = inp.dataset.key;
+  const text = inp.value.trim();
+  if(!text) return;
+  if(!comments[key]) comments[key] = [];
+  const now = new Date();
+  comments[key].push({
+    name: currentUser.name, reg: currentUser.reg, text,
+    time: now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) + ' · ' + now.toLocaleDateString()
+  });
+  saveComments();
+  inp.value='';
+  renderComments(key);
+}
+
+function endQuiz(){
+  const total = quiz.length;
+  const pct = Math.round((score / total) * 100);
+  document.getElementById('result-ring').style.setProperty('--pct', pct + '%');
+  document.getElementById('result-pct').textContent = pct + '%';
+  document.getElementById('bd-correct').textContent = score;
+  document.getElementById('bd-wrong').textContent = total - score;
+  document.getElementById('bd-total').textContent = total;
+  let title, sub;
+  if(pct >= 90){ title='Outstanding!'; sub='You have an excellent command of The Communication Process. Your group is lucky to have you.'; }
+  else if(pct >= 75){ title='Well done!'; sub='Strong performance. Review the explanations on missed questions and you\'ll be at 90% in no time.'; }
+  else if(pct >= 60){ title='Good effort.'; sub='A solid foundation. Re-read the slide sections where you dropped points and try again.'; }
+  else if(pct >= 40){ title='Keep going.'; sub='Communication theory takes practice. Go back to the slides, focus on models and barriers, and retry.'; }
+  else { title='Keep practising.'; sub='Don\'t be discouraged — review the slides carefully section by section, then come back.'; }
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-sub').textContent = sub;
+  const entry = {
+    name: currentUser.name, reg: currentUser.reg,
+    score, total, pct,
+    time: new Date().toLocaleString(),
+    color: AVATARS[Math.abs(hashStr(currentUser.name)) % AVATARS.length]
+  };
+  leaderboard.push(entry);
+  leaderboard.sort((a,b)=>b.pct-a.pct || b.score-a.score);
+  saveLB();
+  updateStatPlayers();
+  showScreen('result');
+}
+
+function restartQuiz(){
+  cur=0; score=0; answered=false;
+  quiz = QUESTIONS.filter(q=>activeTopics.has(q.s)).sort(()=>Math.random()-0.5);
+  showScreen('quiz');
+  renderQ();
+}
+
+function renderLB(){
+  const rows = document.getElementById('lb-rows');
+  document.getElementById('lb-count').textContent = `${leaderboard.length} attempt${leaderboard.length!==1?'s':''}`;
+  if(leaderboard.length === 0){
+    rows.innerHTML = '<div class="lb-empty">No attempts yet. Be the first to complete the quiz!</div>';
+    return;
+  }
+  const rankClass = ['gold','silver','bronze'];
+  const rankEmoji = ['1st','2nd','3rd'];
+  rows.innerHTML = leaderboard.slice(0,20).map((e,i)=>{
+    const initials = e.name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
+    const isYou = currentUser.name && e.name === currentUser.name;
+    return `<div class="lb-row">
+      <div class="lb-rank ${rankClass[i]||''}">${i<3?rankEmoji[i]:i+1}</div>
+      <div class="lb-avatar" style="background:${e.color}22;color:${e.color}">${initials}</div>
+      <div class="lb-info">
+        <div class="lb-name">${escHtml(e.name)} ${isYou?'<span class="badge badge-you">you</span>':''}</div>
+        <div class="lb-meta">${e.reg ? escHtml(e.reg)+' · ' : ''}${e.time}</div>
+      </div>
+      <div class="lb-score-wrap">
+        <div class="lb-score">${e.score}/${e.total}</div>
+        <div class="lb-pct">${e.pct}%</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function hashStr(s){ let h=0; for(let c of s){ h=((h<<5)-h)+c.charCodeAt(0); h|=0; } return h; }
+function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+buildTopicGrid();
+updateStatPlayers();
+</script>
+</body>
+</html>
